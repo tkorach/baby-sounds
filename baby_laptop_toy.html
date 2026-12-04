@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Baby Laptop Toy</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://actions.google.com" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <link rel="dns-prefetch" href="https://actions.google.com" />
+  <style>
+    :root {
+      --sky-top: #7ec8ff;
+      --sky-bot: #ffe66d;
+      --ink: #1a1a2e;
+      --blob-a: #ff6b6b;
+      --blob-b: #4ecdc4;
+      --blob-c: #ffe66d;
+      --blob-d: #ff8fab;
+      --blob-e: #95e06c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--sky-top) 0%, #b8f2e6 45%, var(--sky-bot) 100%);
+      cursor: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #draw {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    #fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .hint {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      gap: 0.6rem;
+      padding: 2rem;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .hint.gone { opacity: 0; }
+
+    .hint h1 {
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      line-height: 1.05;
+      text-shadow: 3px 4px 0 rgba(255, 255, 255, 0.55);
+      animation: wiggle 2.4s ease-in-out infinite;
+    }
+
+    .hint p {
+      font-size: clamp(1rem, 3.5vw, 1.6rem);
+      opacity: 0.85;
+    }
+
+    .big-face {
+      font-size: clamp(4rem, 14vw, 8rem);
+      line-height: 1;
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.03); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-18px); }
+    }
+
+    .pop {
+      position: absolute;
+      font-weight: 700;
+      pointer-events: none;
+      animation: popOut 0.7s ease-out forwards;
+      z-index: 5;
+      text-shadow: 2px 2px 0 #fff;
+    }
+
+    @keyframes popOut {
+      0% { transform: translate(-50%, -50%) scale(0.3) rotate(-10deg); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(-50%, -120%) scale(1.4) rotate(8deg); opacity: 0; }
+    }
+
+    .avatar {
+      position: absolute;
+      width: clamp(130px, 30vw, 280px);
+      height: clamp(130px, 30vw, 280px);
+      pointer-events: none;
+      z-index: 6;
+      transform: translate(-50%, -50%);
+      animation: avatarPop 1.55s cubic-bezier(0.2, 1.4, 0.3, 1) forwards;
+      filter: drop-shadow(0 14px 0 rgba(0, 0, 0, 0.12));
+    }
+
+    .avatar-bubble {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #fff 0%, #fff8 42%, transparent 70%),
+                  var(--bubble, #ffe66d);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .avatar img,
+    .avatar .emoji-fallback {
+      width: 68%;
+      height: 68%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .avatar .emoji-fallback {
+      font-size: clamp(4rem, 16vw, 8rem);
+      line-height: 1;
+      text-align: center;
+    }
+
+    .avatar-label {
+      position: absolute;
+      left: 50%;
+      bottom: -0.35rem;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+      font-weight: 700;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 #fff;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0.15rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    @keyframes avatarPop {
+      0% { transform: translate(-50%, -40%) scale(0.15) rotate(-18deg); opacity: 0; }
+      18% { transform: translate(-50%, -55%) scale(1.18) rotate(8deg); opacity: 1; }
+      35% { transform: translate(-50%, -48%) scale(0.92) rotate(-5deg); }
+      55% { transform: translate(-50%, -52%) scale(1.06) rotate(4deg); opacity: 1; }
+      100% { transform: translate(-50%, -78%) scale(0.55) rotate(12deg); opacity: 0; }
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      animation: floatBlob 4s ease-in-out infinite;
+      opacity: 0.55;
+      z-index: 0;
+      filter: blur(1px);
+    }
+
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(20px, -30px) scale(1.08); }
+      66% { transform: translate(-25px, 15px) scale(0.95); }
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 4px solid currentColor;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: rippleOut 0.55s ease-out forwards;
+      z-index: 4;
+    }
+
+    @keyframes rippleOut {
+      from { width: 12px; height: 12px; opacity: 0.9; }
+      to { width: 120px; height: 120px; opacity: 0; }
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 7;
+      border: none;
+      border-radius: 999px;
+      padding: 0.85rem 1.35rem;
+      font: inherit;
+      font-size: 1.1rem;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 6px 0 #f4a261, 0 10px 24px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+
+    .clear-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #f4a261, 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      animation: sparkFly 0.6s ease-out forwards;
+    }
+
+    @keyframes sparkFly {
+      to {
+        transform: translate(var(--dx), var(--dy)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    #loader {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-content: center;
+      gap: 0.85rem;
+      padding: 2rem;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(126, 200, 255, 0.96) 0%, rgba(184, 242, 230, 0.96) 45%, rgba(255, 230, 109, 0.96) 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #loader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #loader .load-face {
+      font-size: clamp(3rem, 12vw, 6rem);
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+
+    #loader h2 {
+      font-size: clamp(1.4rem, 5vw, 2.4rem);
+      text-shadow: 2px 3px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    #loader p {
+      font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+      opacity: 0.85;
+    }
+
+    .progress-track {
+      width: min(420px, 78vw);
+      height: 18px;
+      margin: 0.4rem auto 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ff6b6b, #ffe66d, #69db7c, #4dabf7);
+      background-size: 200% 100%;
+      animation: progressShine 1.2s linear infinite;
+      transition: width 0.15s ease;
+    }
+
+    @keyframes progressShine {
+      from { background-position: 0% 0%; }
+      to { background-position: 200% 0%; }
+    }
+
+    #stage.loading #draw,
+    #stage.loading #fx,
+    #stage.loading .clear-btn {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="loading">
+    <div class="blob" style="width:180px;height:180px;background:var(--blob-a);left:8%;top:12%;animation-delay:0s"></div>
+    <div class="blob" style="width:220px;height:220px;background:var(--blob-b);right:10%;top:18%;animation-delay:0.6s"></div>
+    <div class="blob" style="width:160px;height:160px;background:var(--blob-c);left:18%;bottom:14%;animation-delay:1.1s"></div>
+    <div class="blob" style="width:200px;height:200px;background:var(--blob-d);right:16%;bottom:10%;animation-delay:1.7s"></div>
+    <div class="blob" style="width:140px;height:140px;background:var(--blob-e);left:45%;top:8%;animation-delay:0.3s"></div>
+
+    <div id="loader" role="status" aria-live="polite">
+      <div class="load-face" aria-hidden="true">🐣</div>
+      <h2>Waking up the animals…</h2>
+      <p id="load-status">Loading pictures &amp; sounds</p>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p id="load-count">0 / 0</p>
+    </div>
+
+    <div class="hint" id="hint">
+      <div class="big-face" aria-hidden="true">🐦</div>
+      <h1>Tap! Mash! Draw!</h1>
+      <p>Keys wake up animals · Fingers go ZOOM</p>
+    </div>
+
+    <canvas id="draw"></canvas>
+    <div id="fx"></div>
+    <button class="clear-btn" id="clear" type="button" aria-label="Clear drawing">✨ Clear</button>
+  </div>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("draw");
+      const ctx = canvas.getContext("2d");
+      const fx = document.getElementById("fx");
+      const hint = document.getElementById("hint");
+      const clearBtn = document.getElementById("clear");
+      const loader = document.getElementById("loader");
+      const loadStatus = document.getElementById("load-status");
+      const loadCount = document.getElementById("load-count");
+      const progressFill = document.getElementById("progress-fill");
+
+      const COLORS = [
+        "#ff6b6b", "#ffa94d", "#ffe066", "#69db7c",
+        "#38d9a9", "#4dabf7", "#9775fa", "#f783ac",
+        "#ff922b", "#20c997", "#845ef7", "#ff6bcb"
+      ];
+
+      // Twemoji SVG avatars (jsDelivr CDN)
+      const TW = (code) =>
+        `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${code}.svg`;
+
+      // Real animal/bird clips from Google Actions sound library
+      const GOOGLE = (name) =>
+        `https://actions.google.com/sounds/v1/animals/${name}.ogg`;
+
+      const CREATURES = {
+        // --- Birds (extra weight below) ---
+        bird: {
+          label: "TWEET!", emoji: "🐦", avatar: TW("1f426"), color: "#4dabf7",
+          sample: GOOGLE("june_songbirds"), maxDur: 1.4,
+        },
+        crow: {
+          label: "CAW!", emoji: "🐦‍⬛", avatar: TW("1f426"), color: "#495057",
+          sample: GOOGLE("crow_call"), maxDur: 1.2,
+        },
+        owl: {
+          label: "HOO!", emoji: "🦉", avatar: TW("1f989"), color: "#9775fa",
+          sample: GOOGLE("owl_hooting"), maxDur: 1.5,
+        },
+        goose: {
+          label: "HONK!", emoji: "🪿", avatar: TW("1f9a2"), color: "#74c0fc",
+          sample: GOOGLE("geese_outside"), maxDur: 1.3,
+        },
+        woodpecker: {
+          label: "PECK!", emoji: "🪵", avatar: TW("1fab5"), color: "#f59f00",
+          sample: GOOGLE("woodpecker_pecking_fast"), maxDur: 1.2,
+        },
+        duck: { label: "QUACK!", emoji: "🦆", avatar: TW("1f986"), color: "#69db7c" },
+        chicken: { label: "CLUCK!", emoji: "🐔", avatar: TW("1f414"), color: "#ffa94d" },
+        rooster: { label: "COCK-A-DOODLE!", emoji: "🐓", avatar: TW("1f413"), color: "#ff6b6b" },
+        parrot: { label: "SQUAWK!", emoji: "🦜", avatar: TW("1f99c"), color: "#20c997" },
+        turkey: { label: "GOBBLE!", emoji: "🦃", avatar: TW("1f983"), color: "#e8590c" },
+        peacock: { label: "SCREE!", emoji: "🦚", avatar: TW("1f99a"), color: "#15aabf" },
+        penguin: { label: "HONK!", emoji: "🐧", avatar: TW("1f427"), color: "#339af0" },
+        flamingo: { label: "FWEEP!", emoji: "🦩", avatar: TW("1f9a9"), color: "#f783ac" },
+        eagle: { label: "SCREECH!", emoji: "🦅", avatar: TW("1f985"), color: "#868e96" },
+        chick: { label: "CHEEP!", emoji: "🐤", avatar: TW("1f424"), color: "#ffe066" },
+        dove: { label: "COO!", emoji: "🕊️", avatar: TW("1f54a"), color: "#e9ecef" },
+
+        // --- Other animals ---
+        cat: {
+          label: "MEOW!", emoji: "😺", avatar: TW("1f431"), color: "#ffa94d",
+          sample: GOOGLE("cat_purr_close"), maxDur: 1.2, synthToo: true,
+        },
+        dog: {
+          label: "WOOF!", emoji: "🐶", avatar: TW("1f436"), color: "#f4a261",
+          sample: GOOGLE("dog_barking"), maxDur: 1.1,
+        },
+        puppy: {
+          label: "YIP!", emoji: "🐕", avatar: TW("1f415"), color: "#fab005",
+          sample: GOOGLE("small_dog_wimper_series"), maxDur: 1.2,
+        },
+        cow: { label: "MOOO!", emoji: "🐮", avatar: TW("1f42e"), color: "#adb5bd" },
+        frog: { label: "RIBBIT!", emoji: "🐸", avatar: TW("1f438"), color: "#69db7c" },
+        sheep: { label: "BAAA!", emoji: "🐑", avatar: TW("1f411"), color: "#f8f9fa" },
+        pig: {
+          label: "OINK!", emoji: "🐷", avatar: TW("1f437"), color: "#ffa8a8",
+          sample: GOOGLE("animal_squealing"), maxDur: 1.0,
+        },
+        horse: { label: "NEIGH!", emoji: "🐴", avatar: TW("1f434"), color: "#d9480f" },
+        elephant: { label: "TOOT!", emoji: "🐘", avatar: TW("1f418"), color: "#868e96" },
+        lion: {
+          label: "ROAR!", emoji: "🦁", avatar: TW("1f981"), color: "#fcc419",
+          sample: GOOGLE("animal_bark_and_growl"), maxDur: 1.2,
+        },
+        goat: { label: "MAAA!", emoji: "🐐", avatar: TW("1f410"), color: "#e9ecef" },
+        mouse: {
+          label: "SQUEAK!", emoji: "🐭", avatar: TW("1f42d"), color: "#ced4da",
+          sample: GOOGLE("mouse_squeaking"), maxDur: 1.0,
+        },
+        bee: {
+          label: "BUZZ!", emoji: "🐝", avatar: TW("1f41d"), color: "#ffe066",
+          sample: GOOGLE("bee_buzz"), maxDur: 1.2,
+        },
+        snake: {
+          label: "HISS!", emoji: "🐍", avatar: TW("1f40d"), color: "#37b24d",
+          sample: GOOGLE("animal_hiss_and_rattle"), maxDur: 1.2,
+        },
+        monkey: { label: "OOK!", emoji: "🐵", avatar: TW("1f435"), color: "#e67700" },
+        fox: { label: "YIP!", emoji: "🦊", avatar: TW("1f98a"), color: "#ff922b" },
+        tiger: { label: "GROWL!", emoji: "🐯", avatar: TW("1f42f"), color: "#f59f00" },
+        rabbit: { label: "THUMP!", emoji: "🐰", avatar: TW("1f430"), color: "#ffc9c9" },
+        wolf: { label: "AWOOO!", emoji: "🐺", avatar: TW("1f43a"), color: "#868e96" },
+        bear: { label: "GRRR!", emoji: "🐻", avatar: TW("1f43b"), color: "#d9480f" },
+        dolphin: { label: "CLICK!", emoji: "🐬", avatar: TW("1f42c"), color: "#4dabf7" },
+
+        // --- Baby (less frequent) ---
+        giggle: { label: "HEE HEE!", emoji: "😄", avatar: TW("1f604"), color: "#ffe066" },
+        babble: { label: "GOO GOO!", emoji: "👶", avatar: TW("1f476"), color: "#ffd8a8" },
+        laugh: { label: "HA HA!", emoji: "🤣", avatar: TW("1f923"), color: "#ff922b" },
+        sneeze: { label: "ACHOO!", emoji: "🤧", avatar: TW("1f927"), color: "#74c0fc" },
+      };
+
+      const BIRD_SOUNDS = [
+        "bird", "crow", "owl", "goose", "woodpecker", "duck", "chicken", "rooster",
+        "parrot", "turkey", "peacock", "penguin", "flamingo", "eagle", "chick", "dove",
+      ];
+      const ANIMAL_SOUNDS = [
+        "cat", "dog", "puppy", "cow", "frog", "sheep", "pig", "horse", "elephant",
+        "lion", "goat", "mouse", "bee", "snake", "monkey", "fox", "tiger", "rabbit",
+        "wolf", "bear", "dolphin",
+      ];
+      const BABY_SOUNDS = ["giggle", "babble", "laugh", "sneeze"];
+
+      // Birds appear most often, then animals, then baby sounds
+      const SOUND_NAMES = [
+        ...BIRD_SOUNDS, ...BIRD_SOUNDS, ...BIRD_SOUNDS,
+        ...ANIMAL_SOUNDS, ...ANIMAL_SOUNDS,
+        ...BABY_SOUNDS,
+      ];
+
+      let audioCtx = null;
+      let masterGain = null;
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+      let brushColor = COLORS[0];
+      let brushWidth = 14;
+      let hintHidden = false;
+      let lastKeyTime = 0;
+      let assetsReady = false;
+      const avatarCache = new Map(); // url -> object URL or original url
+      const bufferCache = new Map(); // url -> AudioBuffer
+      const sampleAudioCache = new Map(); // url -> HTMLAudioElement fallback
+      const activeSources = [];
+
+      function resize() {
+        const prev = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1);
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        try { ctx.putImageData(prev, 0, 0); } catch (_) { /* ok */ }
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.value = -18;
+          compressor.knee.value = 12;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.003;
+          compressor.release.value = 0.15;
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 1.4;
+          masterGain.connect(compressor).connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function out() {
+        ensureAudio();
+        return masterGain;
+      }
+
+      function hideHint() {
+        if (hintHidden) return;
+        hintHidden = true;
+        hint.classList.add("gone");
+      }
+
+      function rand(min, max) { return min + Math.random() * (max - min); }
+      function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+      function tone(ac, {
+        type = "sine", freq = 440, endFreq = null, start = 0, dur = 0.2,
+        vol = 0.55, filterType = null, filterFreq = 4000, filterQ = 0.7,
+        vibratoHz = 0, vibratoDepth = 0,
+      }) {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(20, freq), start);
+        if (endFreq != null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + dur);
+        }
+        if (vibratoHz > 0) {
+          const lfo = ac.createOscillator();
+          const lfoGain = ac.createGain();
+          lfo.frequency.value = vibratoHz;
+          lfoGain.gain.value = vibratoDepth;
+          lfo.connect(lfoGain).connect(osc.frequency);
+          lfo.start(start);
+          lfo.stop(start + dur + 0.02);
+        }
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol), start + 0.008);
+        gain.gain.setValueAtTime(Math.max(0.0001, vol * 0.92), start + Math.min(0.05, dur * 0.3));
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        let node = osc;
+        if (filterType) {
+          const filter = ac.createBiquadFilter();
+          filter.type = filterType;
+          filter.frequency.value = filterFreq;
+          filter.Q.value = filterQ;
+          osc.connect(filter);
+          node = filter;
+        }
+        node.connect(gain).connect(out());
+        osc.start(start);
+        osc.stop(start + dur + 0.03);
+      }
+
+      function noiseBurst(ac, {
+        start = 0, dur = 0.12, vol = 0.45, filterType = "bandpass",
+        filterFreq = 1800, filterQ = 0.6, endFreq = null,
+      }) {
+        const frames = Math.max(1, Math.floor(ac.sampleRate * dur));
+        const buffer = ac.createBuffer(1, frames, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, start);
+        if (endFreq != null) {
+          filter.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq), start + dur);
+        }
+        filter.Q.value = filterQ;
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol), start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        src.connect(filter).connect(gain).connect(out());
+        src.start(start);
+        src.stop(start + dur + 0.02);
+      }
+
+      // Synth voices (used when no sample, or as punchy accent)
+      const SYNTH = {
+        bird(ac, t) {
+          for (let i = 0; i < 7; i++) {
+            const s = t + i * 0.05;
+            const f = 1500 + Math.random() * 1200;
+            tone(ac, { type: "square", freq: f, endFreq: f * 0.65, start: s, dur: 0.055, vol: 0.55 });
+            tone(ac, { type: "sine", freq: f * 1.02, endFreq: f * 0.7, start: s, dur: 0.055, vol: 0.4 });
+          }
+        },
+        crow(ac, t) {
+          for (let i = 0; i < 2; i++) {
+            tone(ac, { type: "sawtooth", freq: 280, endFreq: 160, start: t + i * 0.18, dur: 0.16, vol: 0.8, filterType: "bandpass", filterFreq: 900, filterQ: 1 });
+          }
+        },
+        owl(ac, t) {
+          tone(ac, { type: "sine", freq: 420, endFreq: 320, start: t, dur: 0.28, vol: 0.85 });
+          tone(ac, { type: "sine", freq: 320, endFreq: 250, start: t + 0.3, dur: 0.35, vol: 0.8 });
+        },
+        goose(ac, t) {
+          for (let i = 0; i < 3; i++) {
+            tone(ac, { type: "sawtooth", freq: 380, endFreq: 180, start: t + i * 0.12, dur: 0.12, vol: 0.8, filterType: "lowpass", filterFreq: 2500 });
+          }
+        },
+        woodpecker(ac, t) {
+          for (let i = 0; i < 10; i++) {
+            noiseBurst(ac, { start: t + i * 0.05, dur: 0.03, vol: 0.7, filterType: "bandpass", filterFreq: 2200, filterQ: 1 });
+            tone(ac, { type: "square", freq: 900, endFreq: 400, start: t + i * 0.05, dur: 0.03, vol: 0.35 });
+          }
+        },
+        duck(ac, t) {
+          for (let i = 0; i < 3; i++) {
+            const s = t + i * 0.1;
+            tone(ac, { type: "sawtooth", freq: 420, endFreq: 200, start: s, dur: 0.1, vol: 0.75, filterType: "bandpass", filterFreq: 1400, filterQ: 1.2 });
+          }
+        },
+        chicken(ac, t) {
+          for (let i = 0; i < 5; i++) {
+            tone(ac, { type: "square", freq: 680 + Math.random() * 180, endFreq: 380, start: t + i * 0.065, dur: 0.055, vol: 0.65 });
+          }
+          tone(ac, { type: "sawtooth", freq: 820, endFreq: 280, start: t + 0.34, dur: 0.22, vol: 0.7 });
+        },
+        rooster(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 520, endFreq: 780, start: t, dur: 0.25, vol: 0.7, vibratoHz: 8, vibratoDepth: 30 });
+          tone(ac, { type: "square", freq: 700, endFreq: 420, start: t + 0.22, dur: 0.28, vol: 0.75, vibratoHz: 10, vibratoDepth: 40 });
+          tone(ac, { type: "sawtooth", freq: 900, endFreq: 300, start: t + 0.45, dur: 0.35, vol: 0.8 });
+        },
+        parrot(ac, t) {
+          for (let i = 0; i < 4; i++) {
+            const f = 900 + Math.random() * 700;
+            tone(ac, { type: "square", freq: f, endFreq: f * 0.5, start: t + i * 0.1, dur: 0.1, vol: 0.7, vibratoHz: 14, vibratoDepth: 50 });
+          }
+        },
+        turkey(ac, t) {
+          for (let i = 0; i < 4; i++) {
+            tone(ac, { type: "sawtooth", freq: 220 + i * 20, endFreq: 140, start: t + i * 0.1, dur: 0.12, vol: 0.7, vibratoHz: 20, vibratoDepth: 35 });
+          }
+        },
+        peacock(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 1100, endFreq: 600, start: t, dur: 0.35, vol: 0.65, vibratoHz: 7, vibratoDepth: 40 });
+          tone(ac, { type: "square", freq: 900, endFreq: 400, start: t + 0.15, dur: 0.3, vol: 0.45 });
+        },
+        penguin(ac, t) {
+          for (let i = 0; i < 3; i++) {
+            tone(ac, { type: "sine", freq: 480, endFreq: 320, start: t + i * 0.12, dur: 0.1, vol: 0.75 });
+          }
+        },
+        flamingo(ac, t) {
+          tone(ac, { type: "triangle", freq: 780, endFreq: 520, start: t, dur: 0.25, vol: 0.7, vibratoHz: 5, vibratoDepth: 25 });
+          tone(ac, { type: "sine", freq: 640, endFreq: 400, start: t + 0.2, dur: 0.25, vol: 0.55 });
+        },
+        eagle(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 980, endFreq: 420, start: t, dur: 0.45, vol: 0.7, vibratoHz: 6, vibratoDepth: 55, filterType: "lowpass", filterFreq: 4500 });
+          tone(ac, { type: "square", freq: 820, endFreq: 300, start: t + 0.1, dur: 0.4, vol: 0.4 });
+        },
+        chick(ac, t) {
+          for (let i = 0; i < 5; i++) {
+            const f = 1800 + Math.random() * 600;
+            tone(ac, { type: "sine", freq: f, endFreq: f * 0.8, start: t + i * 0.07, dur: 0.05, vol: 0.6 });
+          }
+        },
+        dove(ac, t) {
+          tone(ac, { type: "sine", freq: 520, endFreq: 400, start: t, dur: 0.25, vol: 0.7, vibratoHz: 4, vibratoDepth: 12 });
+          tone(ac, { type: "sine", freq: 460, endFreq: 360, start: t + 0.22, dur: 0.28, vol: 0.6 });
+        },
+        cat(ac, t) {
+          tone(ac, { type: "square", freq: 860, endFreq: 480, start: t, dur: 0.28, vol: 0.7, vibratoHz: 9, vibratoDepth: 40 });
+          tone(ac, { type: "sawtooth", freq: 980, endFreq: 520, start: t + 0.05, dur: 0.32, vol: 0.45, vibratoHz: 8, vibratoDepth: 45 });
+        },
+        dog(ac, t) {
+          for (let i = 0; i < 2; i++) {
+            const s = t + i * 0.15;
+            tone(ac, { type: "square", freq: 320, endFreq: 150, start: s, dur: 0.12, vol: 0.85, filterType: "lowpass", filterFreq: 3200 });
+            noiseBurst(ac, { start: s, dur: 0.09, vol: 0.4, filterType: "bandpass", filterFreq: 900, filterQ: 0.8 });
+          }
+        },
+        puppy(ac, t) {
+          for (let i = 0; i < 3; i++) {
+            tone(ac, { type: "square", freq: 520, endFreq: 300, start: t + i * 0.1, dur: 0.08, vol: 0.7 });
+          }
+        },
+        cow(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 200, endFreq: 120, start: t, dur: 0.65, vol: 0.8, filterType: "lowpass", filterFreq: 2800, vibratoHz: 4, vibratoDepth: 14 });
+          tone(ac, { type: "sine", freq: 260, endFreq: 110, start: t + 0.1, dur: 0.5, vol: 0.5 });
+        },
+        frog(ac, t) {
+          for (let i = 0; i < 3; i++) {
+            tone(ac, { type: "square", freq: 210 + i * 25, endFreq: 100, start: t + i * 0.11, dur: 0.1, vol: 0.8, filterType: "lowpass", filterFreq: 2600 });
+          }
+        },
+        sheep(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 480, endFreq: 300, start: t, dur: 0.4, vol: 0.7, vibratoHz: 14, vibratoDepth: 55 });
+          tone(ac, { type: "square", freq: 560, endFreq: 260, start: t + 0.04, dur: 0.38, vol: 0.45, vibratoHz: 12, vibratoDepth: 45 });
+        },
+        pig(ac, t) {
+          noiseBurst(ac, { start: t, dur: 0.22, vol: 0.55, filterType: "bandpass", filterFreq: 900, endFreq: 350, filterQ: 0.7 });
+          tone(ac, { type: "sawtooth", freq: 300, endFreq: 130, start: t + 0.03, dur: 0.25, vol: 0.75, filterType: "lowpass", filterFreq: 3000 });
+        },
+        horse(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 620, endFreq: 240, start: t, dur: 0.4, vol: 0.75, vibratoHz: 7, vibratoDepth: 30 });
+          for (let i = 0; i < 3; i++) {
+            noiseBurst(ac, { start: t + 0.38 + i * 0.07, dur: 0.05, vol: 0.45, filterType: "bandpass", filterFreq: 700, filterQ: 0.8 });
+          }
+        },
+        elephant(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 110, endFreq: 65, start: t, dur: 0.6, vol: 0.9, filterType: "lowpass", filterFreq: 1800 });
+          tone(ac, { type: "triangle", freq: 520, endFreq: 200, start: t + 0.04, dur: 0.5, vol: 0.55, vibratoHz: 5, vibratoDepth: 22 });
+        },
+        lion(ac, t) {
+          noiseBurst(ac, { start: t, dur: 0.5, vol: 0.65, filterType: "lowpass", filterFreq: 1600, endFreq: 400 });
+          tone(ac, { type: "sawtooth", freq: 160, endFreq: 75, start: t, dur: 0.55, vol: 0.85, filterType: "lowpass", filterFreq: 2200 });
+        },
+        goat(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 540, endFreq: 320, start: t, dur: 0.22, vol: 0.75, vibratoHz: 18, vibratoDepth: 60 });
+          tone(ac, { type: "square", freq: 480, endFreq: 260, start: t + 0.12, dur: 0.28, vol: 0.65, vibratoHz: 16, vibratoDepth: 50 });
+        },
+        mouse(ac, t) {
+          for (let i = 0; i < 4; i++) {
+            tone(ac, { type: "sine", freq: 2200 + Math.random() * 800, endFreq: 1600, start: t + i * 0.07, dur: 0.05, vol: 0.55 });
+          }
+        },
+        bee(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 240, endFreq: 280, start: t, dur: 0.5, vol: 0.35, vibratoHz: 35, vibratoDepth: 20, filterType: "bandpass", filterFreq: 700, filterQ: 2 });
+        },
+        snake(ac, t) {
+          noiseBurst(ac, { start: t, dur: 0.45, vol: 0.55, filterType: "bandpass", filterFreq: 4000, endFreq: 2000, filterQ: 0.5 });
+        },
+        monkey(ac, t) {
+          for (let i = 0; i < 4; i++) {
+            tone(ac, { type: "square", freq: 500 + Math.random() * 200, endFreq: 280, start: t + i * 0.09, dur: 0.08, vol: 0.7 });
+          }
+        },
+        fox(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 700, endFreq: 400, start: t, dur: 0.15, vol: 0.7, vibratoHz: 12, vibratoDepth: 40 });
+          tone(ac, { type: "square", freq: 600, endFreq: 320, start: t + 0.14, dur: 0.14, vol: 0.65 });
+        },
+        tiger(ac, t) {
+          noiseBurst(ac, { start: t, dur: 0.4, vol: 0.6, filterType: "lowpass", filterFreq: 1400, endFreq: 350 });
+          tone(ac, { type: "sawtooth", freq: 180, endFreq: 90, start: t, dur: 0.45, vol: 0.75 });
+        },
+        rabbit(ac, t) {
+          for (let i = 0; i < 3; i++) {
+            noiseBurst(ac, { start: t + i * 0.1, dur: 0.05, vol: 0.5, filterType: "lowpass", filterFreq: 600 });
+          }
+        },
+        wolf(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 420, endFreq: 280, start: t, dur: 0.55, vol: 0.7, vibratoHz: 5, vibratoDepth: 30, filterType: "lowpass", filterFreq: 3000 });
+          tone(ac, { type: "sine", freq: 500, endFreq: 220, start: t + 0.15, dur: 0.5, vol: 0.5 });
+        },
+        bear(ac, t) {
+          tone(ac, { type: "sawtooth", freq: 120, endFreq: 70, start: t, dur: 0.45, vol: 0.85, filterType: "lowpass", filterFreq: 1200 });
+          noiseBurst(ac, { start: t, dur: 0.4, vol: 0.4, filterType: "lowpass", filterFreq: 500 });
+        },
+        dolphin(ac, t) {
+          for (let i = 0; i < 5; i++) {
+            const f = 900 + i * 180;
+            tone(ac, { type: "sine", freq: f, endFreq: f * 1.4, start: t + i * 0.06, dur: 0.08, vol: 0.55 });
+          }
+        },
+        giggle(ac, t) {
+          [560, 700, 780, 860, 940, 860].forEach((f, i) => {
+            tone(ac, { type: "square", freq: f, start: t + i * 0.065, dur: 0.09, vol: 0.6 });
+          });
+        },
+        babble(ac, t) {
+          for (let i = 0; i < 5; i++) {
+            const f = 320 + Math.random() * 220;
+            tone(ac, { type: "square", freq: f, endFreq: f * 0.8, start: t + i * 0.09, dur: 0.1, vol: 0.7, filterType: "lowpass", filterFreq: 3500 });
+          }
+        },
+        laugh(ac, t) {
+          for (let i = 0; i < 5; i++) {
+            tone(ac, { type: "sawtooth", freq: 340 + i * 45, endFreq: 240 + i * 25, start: t + i * 0.085, dur: 0.1, vol: 0.7 });
+          }
+        },
+        sneeze(ac, t) {
+          tone(ac, { type: "sine", freq: 560, endFreq: 820, start: t, dur: 0.12, vol: 0.45 });
+          noiseBurst(ac, { start: t + 0.1, dur: 0.22, vol: 0.85, filterType: "bandpass", filterFreq: 2400, endFreq: 900, filterQ: 0.5 });
+        },
+      };
+
+      function playSample(url, maxDur = 1.2) {
+        try {
+          const ac = ensureAudio();
+          const buffer = bufferCache.get(url);
+          if (buffer) {
+            const src = ac.createBufferSource();
+            const gain = ac.createGain();
+            src.buffer = buffer;
+            gain.gain.value = 1;
+            src.connect(gain).connect(out());
+            const start = ac.currentTime;
+            const dur = Math.min(maxDur, buffer.duration);
+            src.start(start, 0, dur);
+            activeSources.push(src);
+            while (activeSources.length > 8) {
+              const old = activeSources.shift();
+              try { old.stop(); } catch (_) { /* ok */ }
+            }
+            return true;
+          }
+
+          // Fallback: preloaded HTMLAudioElement
+          let audio = sampleAudioCache.get(url);
+          if (!audio) return false;
+          const clip = audio.cloneNode();
+          clip.volume = 1;
+          clip.currentTime = 0;
+          const p = clip.play();
+          if (p && p.catch) p.catch(() => {});
+          setTimeout(() => {
+            try { clip.pause(); clip.currentTime = 0; } catch (_) { /* ok */ }
+          }, maxDur * 1000);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function playFunnySound(keyHint) {
+        if (!assetsReady) return null;
+        const ac = ensureAudio();
+        const now = ac.currentTime;
+        let name;
+        if (keyHint && keyHint.length === 1) {
+          name = SOUND_NAMES[keyHint.toLowerCase().charCodeAt(0) % SOUND_NAMES.length];
+        } else if (keyHint === "draw") {
+          name = pick(["bird", "chick", "duck", "parrot", "cat", "giggle", "dove"]);
+        } else if (keyHint === "clear") {
+          name = "sneeze";
+        } else {
+          name = pick(SOUND_NAMES);
+        }
+
+        const creature = CREATURES[name];
+        let usedSample = false;
+        if (creature && creature.sample) {
+          usedSample = playSample(creature.sample, creature.maxDur || 1.2);
+        }
+        // Synth if no sample, or as accent when requested
+        if (!usedSample || (creature && creature.synthToo) || !creature?.sample) {
+          const synth = SYNTH[name];
+          if (synth) synth(ac, now);
+        }
+        return name;
+      }
+
+      function spawnPop(x, y, text, color) {
+        const el = document.createElement("div");
+        el.className = "pop";
+        el.textContent = text;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.color = color;
+        el.style.fontSize = `${rand(1.4, 2.6)}rem`;
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 700);
+      }
+
+      function spawnAvatar(x, y, name) {
+        const creature = CREATURES[name];
+        if (!creature) return;
+
+        const wrap = document.createElement("div");
+        wrap.className = "avatar";
+        wrap.style.left = `${x}px`;
+        wrap.style.top = `${y}px`;
+        wrap.style.setProperty("--bubble", creature.color || pick(COLORS));
+
+        const bubble = document.createElement("div");
+        bubble.className = "avatar-bubble";
+
+        const cached = avatarCache.get(creature.avatar);
+        if (cached) {
+          const img = document.createElement("img");
+          img.alt = creature.label;
+          img.draggable = false;
+          img.src = cached;
+          bubble.appendChild(img);
+        } else {
+          const fallback = document.createElement("div");
+          fallback.className = "emoji-fallback";
+          fallback.textContent = creature.emoji;
+          bubble.appendChild(fallback);
+        }
+
+        const label = document.createElement("div");
+        label.className = "avatar-label";
+        label.textContent = `${creature.emoji} ${creature.label}`;
+
+        wrap.appendChild(bubble);
+        wrap.appendChild(label);
+        fx.appendChild(wrap);
+        setTimeout(() => wrap.remove(), 1600);
+      }
+
+      function spawnRipple(x, y, color) {
+        const el = document.createElement("div");
+        el.className = "ripple";
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.color = color;
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 560);
+      }
+
+      function spawnSparks(x, y, color) {
+        for (let i = 0; i < 8; i++) {
+          const el = document.createElement("div");
+          el.className = "spark";
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.style.background = color;
+          const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+          const dist = rand(30, 70);
+          el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+          el.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+          fx.appendChild(el);
+          setTimeout(() => el.remove(), 620);
+        }
+      }
+
+      function pointFromEvent(e) {
+        if (e.touches && e.touches.length) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+      }
+
+      function startStroke(x, y) {
+        if (!assetsReady) return;
+        hideHint();
+        ensureAudio();
+        drawing = true;
+        lastX = x;
+        lastY = y;
+        brushColor = pick(COLORS);
+        brushWidth = rand(10, 28);
+        spawnRipple(x, y, brushColor);
+        const name = playFunnySound("draw");
+        if (name) spawnAvatar(x, y, name);
+      }
+
+      function continueStroke(x, y) {
+        if (!drawing) return;
+        ctx.strokeStyle = brushColor;
+        ctx.lineWidth = brushWidth;
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = brushWidth * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
+        lastX = x;
+        lastY = y;
+      }
+
+      function endStroke(x, y) {
+        if (!drawing) return;
+        drawing = false;
+        if (typeof x === "number") spawnSparks(x, y, brushColor);
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.target === clearBtn) return;
+        canvas.setPointerCapture(e.pointerId);
+        const { x, y } = pointFromEvent(e);
+        startStroke(x, y);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        continueStroke(pointFromEvent(e).x, pointFromEvent(e).y);
+      });
+      canvas.addEventListener("pointerup", (e) => {
+        const { x, y } = pointFromEvent(e);
+        endStroke(x, y);
+      });
+      canvas.addEventListener("pointercancel", () => { drawing = false; });
+
+      window.addEventListener("keydown", (e) => {
+        if (!assetsReady) return;
+        if (e.repeat) return;
+        const now = performance.now();
+        if (now - lastKeyTime < 40) return;
+        lastKeyTime = now;
+
+        hideHint();
+        const soundName = playFunnySound(e.key);
+        if (!soundName) return;
+        const creature = CREATURES[soundName];
+
+        const x = rand(window.innerWidth * 0.15, window.innerWidth * 0.85);
+        const y = rand(window.innerHeight * 0.22, window.innerHeight * 0.72);
+        const color = (creature && creature.color) || pick(COLORS);
+
+        spawnAvatar(x, y, soundName);
+        spawnPop(x, y - 80, creature ? creature.label : "YAY!", color);
+        spawnRipple(x, y, color);
+        spawnSparks(x, y, color);
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, rand(8, 22), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      clearBtn.addEventListener("click", (e) => {
+        if (!assetsReady) return;
+        e.stopPropagation();
+        ensureAudio();
+        playFunnySound("clear");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        spawnAvatar(window.innerWidth / 2, window.innerHeight / 2, "sneeze");
+        spawnPop(window.innerWidth / 2, window.innerHeight / 2 - 100, "ACHOO!", "#ff6b6b");
+      });
+
+      function uniqueUrls(getter) {
+        const set = new Set();
+        Object.values(CREATURES).forEach((c) => {
+          const url = getter(c);
+          if (url) set.add(url);
+        });
+        return [...set];
+      }
+
+      function updateProgress(done, total, label) {
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressFill.style.width = `${pct}%`;
+        loadCount.textContent = `${done} / ${total}`;
+        if (label) loadStatus.textContent = label;
+      }
+
+      async function loadAvatar(url) {
+        try {
+          const res = await fetch(url, { mode: "cors", cache: "force-cache" });
+          if (!res.ok) throw new Error(`avatar ${res.status}`);
+          const blob = await res.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          // Decode into memory so first paint is instant
+          await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve();
+            img.onerror = reject;
+            img.src = objectUrl;
+          });
+          avatarCache.set(url, objectUrl);
+          return true;
+        } catch (_) {
+          // Fallback: browser cache warm via Image
+          try {
+            await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => {
+                avatarCache.set(url, url);
+                resolve();
+              };
+              img.onerror = reject;
+              img.src = url;
+            });
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+      }
+
+      async function loadSample(url) {
+        const ac = ensureAudio();
+        try {
+          const res = await fetch(url, { mode: "cors", cache: "force-cache" });
+          if (!res.ok) throw new Error(`sample ${res.status}`);
+          const data = await res.arrayBuffer();
+          const buffer = await ac.decodeAudioData(data.slice(0));
+          bufferCache.set(url, buffer);
+          return true;
+        } catch (_) {
+          // Fallback: HTMLAudioElement preload (may still reduce latency)
+          try {
+            await new Promise((resolve, reject) => {
+              const a = new Audio();
+              a.preload = "auto";
+              const onReady = () => {
+                cleanup();
+                sampleAudioCache.set(url, a);
+                resolve();
+              };
+              const onErr = () => {
+                cleanup();
+                reject(new Error("audio"));
+              };
+              const cleanup = () => {
+                a.removeEventListener("canplaythrough", onReady);
+                a.removeEventListener("error", onErr);
+              };
+              a.addEventListener("canplaythrough", onReady, { once: true });
+              a.addEventListener("error", onErr, { once: true });
+              a.src = url;
+              a.load();
+              // Some browsers never fire canplaythrough for ogg — don't hang forever
+              setTimeout(() => {
+                if (!sampleAudioCache.has(url) && a.readyState >= 2) onReady();
+                else if (!sampleAudioCache.has(url)) onErr();
+              }, 8000);
+            });
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+      }
+
+      async function preloadAll() {
+        const avatarUrls = uniqueUrls((c) => c.avatar);
+        const sampleUrls = uniqueUrls((c) => c.sample);
+        const jobs = [
+          ...avatarUrls.map((url) => ({ type: "avatar", url })),
+          ...sampleUrls.map((url) => ({ type: "sample", url })),
+        ];
+        const total = jobs.length;
+        let done = 0;
+        updateProgress(0, total, "Fetching pictures & sounds…");
+
+        // Create audio context early so decodeAudioData works during preload
+        ensureAudio();
+
+        const concurrency = 6;
+        let index = 0;
+
+        async function worker() {
+          while (index < jobs.length) {
+            const job = jobs[index++];
+            if (job.type === "avatar") {
+              loadStatus.textContent = "Loading animal pictures…";
+              await loadAvatar(job.url);
+            } else {
+              loadStatus.textContent = "Loading animal sounds…";
+              await loadSample(job.url);
+            }
+            done += 1;
+            updateProgress(done, total);
+          }
+        }
+
+        await Promise.all(
+          Array.from({ length: Math.min(concurrency, jobs.length) }, () => worker())
+        );
+
+        assetsReady = true;
+        stage.classList.remove("loading");
+        loadStatus.textContent = "Ready!";
+        updateProgress(total, total, "Ready — mash those keys!");
+        loader.classList.add("done");
+      }
+
+      const unlock = () => {
+        ensureAudio();
+        window.removeEventListener("pointerdown", unlock);
+        window.removeEventListener("keydown", unlock);
+      };
+      window.addEventListener("pointerdown", unlock, { once: true });
+      window.addEventListener("keydown", unlock, { once: true });
+
+      window.addEventListener("resize", resize);
+      resize();
+      preloadAll();
+    })();
+  </script>
+</body>
+</html>
